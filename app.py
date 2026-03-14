@@ -7,7 +7,7 @@ from urllib.parse import urljoin
 def extract_lnk(l):
   p = r"(?<=3D)\w+"
   if not re.findall(p, l):
-    return " "
+    return "Invalid Link"
   f = re.findall(p, l)[0]
   w = re.search(r"([A-Za-z]+)(\d+)", f)
   if w:
@@ -17,9 +17,15 @@ def extract_lnk(l):
             return f"{grupo_letras.upper()}-{int(grupo_numeros):03d}"
        except:
             return "JAV code not found"
+  else:
+     return re.findall(p, l) 
 
 def extraer_todos_enlaces(url_corta: str) -> list[str]:
     # Hacemos la petición siguiendo TODOS los redirects automáticamente
+    p = r"3D[a-zA-Z]{3,}\d+"
+    lnk = re.search(p, url_corta)
+    if lnk:
+       return lnk.group(0)
     try:
         respuesta = requests.get(
             url_corta,
@@ -29,8 +35,7 @@ def extraer_todos_enlaces(url_corta: str) -> list[str]:
         )
         respuesta.raise_for_status()       # lanza excepción si hay error 4xx/5xx
     except requests.RequestException as e:
-        print(f"Error al obtener la página: {e}")
-        return []
+           return "Invalid FANZA link"
 
     # URL final después de todos los redirects
     url_final = respuesta.url
@@ -66,14 +71,14 @@ def procesar():
     submitted_text = request.form.get("user_text")
     try:
         links = extraer_todos_enlaces(submitted_text)
-        if links:
-             for i, link in enumerate(links, 0):
-                lnk = extract_lnk(link)
-                if lnk != " ":
-                    submitted_text = lnk
-                
+        if type(links)==list:
+            for i, link in enumerate(links, 1):
+            #print(f"{i:3d}. {link}")
+                submitted_text = extract_lnk(link)
+                if extract_lnk(link):
+                   break
         else:
-                submitted_text = "No links found"
+            submitted_text = extract_lnk(links)
     except Exception as e:
             submitted_text = f"Error: {str(e)}"
     return jsonify({

@@ -84,7 +84,20 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
-.h2 {
-  color: #e8eaed !important;
-  
+
+.h2{
+  background: #202124;
+}
+
+
+.btn-copiar {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    transition: transform 0.2s ease;
+}
+
+.btn-copiar:hover {
+    transform: scale(1.2);
 }
